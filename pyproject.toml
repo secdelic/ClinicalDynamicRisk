@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-dynamic-risk-extensions"
+version = "0.2.0"
+description = "Paired risk evaluation, grouped validation checks and publication graphics"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["numpy>=2.2", "scipy>=1.15", "scikit-learn>=1.7", "matplotlib>=3.10", "pillow>=11", "python-docx>=1.2"]
+
+[project.urls]
+Repository = "https://github.com/secdelic/ClinicalDynamicRisk"
+
+[project.scripts]
+cdr-figures = "clinical_dynamic_risk.graphics.render:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["clinical_dynamic_risk*"]
+namespaces = true
