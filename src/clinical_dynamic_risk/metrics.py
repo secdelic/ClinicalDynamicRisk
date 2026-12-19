@@ -1,6 +1,6 @@
 """Paired estimates with caller-defined outcome clocks, units and contrasts."""
 import numpy as np
-from scipy.optimize import brentq, minimize
+from scipy.optimize import brentq
 from scipy.special import expit, logit
 from scipy.stats import t
 from sklearn.metrics import average_precision_score, roc_auc_score
@@ -34,16 +34,32 @@ def metrics(y, p):
         result["offset"] = float(brentq(lambda c: expit(c+x).mean()-y.mean(),
                                         -40-x.max(), 40-x.min()))
         if x[y == 1].min() < x[y == 0].max() and x[y == 0].min() < x[y == 1].max():
-            z = np.stack([np.ones_like(x), x], axis=1)
-
-            def loss(b):
-                eta = z@b
-                return np.mean(np.logaddexp(0, eta)-y*eta), z.T@(expit(eta)-y)/len(y)
-
-            fit = minimize(loss, [0., 1.], jac=True, method="BFGS", tol=1e-9)
-            if fit.success:
-                result["slope"] = float(fit.x[1])
+            result["slope"] = _profile_slope(y, x)
     return result
+
+
+def _profile_slope(y, x):
+    """Solve the free-intercept logistic score equations on standardized logits."""
+    scale = x.std()
+    z = (x-x.mean())/scale
+    prevalence = y.mean()
+
+    def score(slope):
+        eta = slope*z
+        intercept = brentq(lambda b: expit(eta+b).mean()-prevalence,
+                           -40-eta.max(), 40-eta.min())
+        return float(z@(expit(eta+intercept)-y))
+
+    # Overlap was checked in metrics. Expand the bracket without clipping the fit.
+    radius = 1.
+    for _ in range(48):
+        if score(-radius) <= 0 <= score(radius):
+            value = brentq(score, -radius, radius)
+            if abs(score(value)) <= len(y)*1e-9 and np.isfinite(value/scale):
+                return float(value/scale)
+            return None
+        radius *= 2
+    return None
 
 
 def reliability(y, p, edges):

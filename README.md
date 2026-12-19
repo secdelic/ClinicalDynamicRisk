@@ -7,7 +7,7 @@ Compare fixed binary predictions on the same opportunities, check validation bou
 Tested with CPython 3.12. Use an empty environment. The repository contains the installable distribution `clinical-dynamic-risk-extensions` with import namespace `clinical_dynamic_risk`. It works independently. The package writes only its added modules, leaving distinct pre-existing modules in that namespace intact. Install into the same site-packages directory if combining namespace members. A separate regular package earlier on the Python path can mask a namespace package.
 
 ```sh
-git clone --branch v0.2.0 --depth 1 https://github.com/secdelic/ClinicalDynamicRisk.git
+git clone --branch v0.2.1 --depth 1 https://github.com/secdelic/ClinicalDynamicRisk.git
 cd ClinicalDynamicRisk
 python -m venv .venv
 # Activate with source .venv/bin/activate on Unix or .venv\Scripts\Activate.ps1 in PowerShell

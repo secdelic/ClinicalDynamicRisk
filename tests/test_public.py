@@ -16,6 +16,36 @@ class Checks(unittest.TestCase):
         self.assertIsNone(m.metrics([0, 0], [.2, .3])["auc"])
         self.assertAlmostEqual(d["offset"], 0)
 
+    def test_free_intercept(self):
+        # Two nonseparated groups. Observed risks are 1/4 and 3/4.
+        y = [1, 0, 0, 0, 1, 1, 1, 0]
+        p = [.1]*4+[.5]*4
+        self.assertAlmostEqual(m.metrics(y, p)["slope"], 1., places=10)
+        self.assertAlmostEqual(m.metrics(y[::-1], p)["slope"], -1., places=10)
+        self.assertIsNone(m.metrics([0, 1], [.2, .7])["slope"])
+
+    def test_synthetic_slopes(self):
+        import runpy
+        from scipy.optimize import root
+        from scipy.special import expit, logit
+        from unittest.mock import patch
+        run = runpy.run_path(str(Path(__file__).resolve().parents[1]/"examples"/"synthetic.py"))
+        original = m.metrics
+        slopes = []
+
+        def checked(y, p):
+            result = original(y, p)
+            x = np.column_stack([np.ones(len(p)), logit(p)])
+            ref = root(lambda b: x.T@(expit(x@b)-y), [0., 1.])
+            self.assertTrue(ref.success)
+            self.assertAlmostEqual(result["slope"], ref.x[1], places=8)
+            slopes.append(result["slope"])
+            return result
+
+        with tempfile.TemporaryDirectory() as folder, patch.object(m, "metrics", checked):
+            run["demo"](folder)
+        self.assertEqual(len(slopes), 2)
+
     def test_missing(self):
         with self.assertRaises(ValueError):
             m.metrics([0, np.nan], [.2, .4])

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Please cite the software version used."
 type: software
 title: ClinicalDynamicRisk
-version: "0.2.0"
+version: "0.2.1"
 authors:
   - name: "ClinicalDynamicRisk contributors"
 repository-code: "https://github.com/secdelic/ClinicalDynamicRisk"

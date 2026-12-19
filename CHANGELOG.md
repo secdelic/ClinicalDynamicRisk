@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Fixed a missing calibration slope in the synthetic example caused by a precision-loss exit in general-purpose minimization. The solver now profiles the intercept and brackets the slope score. Added analytic and independent two-equation regression tests. The graphics and table functions are unchanged.
+
 ## 0.2.0
 
 First public distribution of the standalone extensions.
